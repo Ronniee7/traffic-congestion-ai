@@ -2,6 +2,7 @@
 from pathlib import Path
 import time
 
+import joblib
 import numpy as np
 import pandas as pd
 import xgboost as xgb
@@ -14,6 +15,7 @@ from sklearn.preprocessing import OneHotEncoder
 
 DATA_PATH = Path("data/processed/traffic_features.pkl")
 RESULTS_PATH = Path("results/horizon_comparison.csv")
+MODEL_DIR = Path("models")
 
 HORIZONS = {
     "5 minutes": "target_5min",
@@ -127,6 +129,11 @@ def main():
         start = time.perf_counter()
         model.fit(train[FEATURES], train[target])
         training_seconds = time.perf_counter() - start
+
+        MODEL_DIR.mkdir(parents=True, exist_ok=True)
+        model_path = MODEL_DIR / f"best_model_{target.replace('target_', '', 1)}.joblib"
+        joblib.dump(model, model_path)
+        print(f"Saved model: {model_path}")
 
         print(f"Training time: {training_seconds:.2f} seconds")
 
